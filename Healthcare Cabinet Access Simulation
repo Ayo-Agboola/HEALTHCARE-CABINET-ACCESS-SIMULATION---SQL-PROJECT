@@ -1,0 +1,333 @@
+DATABASE STRUCTURE:
+
+-- RESTRICTED MEDICATION CABINET ACCESS
+-- DROP DATABASE IF EXISTS healthcare;
+CREATE DATABASE healthcare;
+USE healthcare;
+
+-- CREATE TABLE
+CREATE TABLE roles (
+	  role_id INT PRIMARY KEY,
+    role_name VARCHAR(50) NOT NULL,
+    access_level INT NOT NULL,
+    notes VARCHAR (200)
+);
+
+INSERT INTO roles (role_id, role_name, access_level, notes)
+		   VALUES
+                  (1, 'Technician', 0, 'Basic maintenance/support staff'),
+                  (2, 'Firefighter', 1, 'Emergency response/ limited medical access'),
+                  (3, 'Paramedic', 3, 'Emergency medical professional'),
+                  (4, 'Doctor', 3, 'Licencsed physician'),
+                  (5, 'Nurse', 2, 'Registered nurse'),
+                  (6, 'Pharmacist', 2, 'Dispenses Medication'),
+                  (7, 'Security officer', 1, 'Monitors facility/ no medical access'),
+                  (8, 'Administrator', 2, 'Hospital management role'),
+                  (9, 'Janitor', 1, 'General cleaning/ no medical access'),
+                  (10, 'Lab Technician', 2, 'Diagnostic support role');
+  
+CREATE TABLE cabinet (
+       cabinet_ID INT PRIMARY KEY AUTO_INCREMENT,
+       cabinet_name VARCHAR (100) NOT NULL,
+       primary_role_ID INT NULL,
+       secondary_role_ID INT NULL,
+       requires_two_person  BOOLEAN DEFAULT FALSE,
+       location VARCHAR (100),
+       FOREIGN KEY (primary_role_ID) REFERENCES roles(role_ID),
+       FOREIGN KEY (secondary_role_ID) REFERENCES roles(role_ID)
+);
+       
+INSERT INTO cabinet (cabinet_name, primary_role_ID, secondary_role_ID, requires_two_person, location)
+             VALUES ('Restricted Medication Cabinet', 3, 3, TRUE, 'Station A'),
+                    ('Emergency Drug Cabinet', 2, NULL, FALSE, 'Pharmacy Dept'),
+                    ('EMT Supply Locker', 1, NULL, FALSE, 'Station B'),
+                    ('First Aid Box', NULL, NULL, FALSE, 'Reception'),
+                    ('Pharmacy Safe', 3, 3, TRUE, 'Pharmacy Dept');
+
+CREATE TABLE personnel ( 
+       person_ID INT PRIMARY KEY AUTO_INCREMENT,
+       first_name VARCHAR (50) NOT NULL,
+       last_name VARCHAR (50) NOT NULL,
+       role_ID INT NOT NULL,
+       station VARCHAR (50),
+       actives BOOLEAN DEFAULT TRUE,
+       FOREIGN KEY (role_ID) REFERENCES roles(role_ID)
+);
+       
+INSERT INTO personnel (first_name, last_name, role_id, station, actives) 
+               VALUES ('John', 'Smith', 2, 'Station A', TRUE),
+                      ('Mary', 'Johnson', 3, 'Station A', TRUE),
+                      ('Alice', 'Brown', 6, 'Station B', TRUE),
+                      ('Bob', 'Davis', 4, 'Station A', TRUE),
+					            ('Carol', 'Wilson', 3, 'Station B', TRUE),
+                      ('Steve', 'Martin', 5, 'Station A', TRUE),
+					            ('Nancy', 'Lee', 2, 'Station B', TRUE),
+                      ('Kevin', 'Wright', 7, 'Station A', TRUE),
+                      ('Rachel', 'Adams', 10, 'Station B', TRUE),
+					            ('Laura', 'Thompson', 9, 'Station A', TRUE),
+                      ('Daniel', 'Harris', 1, 'Station B', TRUE),
+                      ('Emma', 'Lewis', 3, 'Station A', TRUE),
+                      ('James', 'Clark', 2, 'Station B', TRUE),
+					            ('Olivia', 'Robinson', 6, 'Station A', TRUE),
+                      ('Ethan', 'Walker', 4, 'Station B', TRUE),
+                      ('Sophia', 'Hall', 5, 'Station B', TRUE),
+                      ('Liam', 'Allen', 2, 'Station A', TRUE),
+                      ('Isabella', 'Young', 7, 'Station B', TRUE),
+					            ('Mason', 'King', 3, 'Station A', TRUE),
+                      ('Mia', 'Scott', 10, 'Station B', TRUE),
+					            ('Noah', 'Green', 2, 'Station B', TRUE),
+                      ('Ava', 'Baker', 3, 'Station A', TRUE),
+                      ('Lucas', 'Gonzalez', 4, 'Station A', TRUE),
+                      ('Charlotte', 'Perez', 6, 'Station B', TRUE),
+                      ('Logan', 'Carter', 5, 'Station A', TRUE),
+                      ('Amelia', 'Mitchell', 8, 'Station B', TRUE),
+					            ('Elijah', 'Roberts', 2, 'Station A', TRUE),
+                      ('Harper', 'Turner', 3, 'Station B', TRUE),
+					            ('Alexander', 'Phillips', 1, 'Station A', TRUE),
+                      ('Evelyn', 'Campbell', 9, 'Station B', TRUE),
+					            ('Benjamin', 'Parker', 3, 'Station A', TRUE),
+                      ('Abigail', 'Evans', 6, 'Station B', TRUE),
+                      ('William', 'Edwards', 4, 'Station B', TRUE),
+					            ('Ella', 'Collins', 2, 'Station A', TRUE),
+					            ('James', 'Stewart', 3, 'Station B', TRUE),
+                      ('Sofia', 'Sanchez', 5, 'Station A', TRUE),
+                      ('Henry', 'Morris', 7, 'Station B', TRUE),
+					            ('Avery', 'Rogers', 2, 'Station A', TRUE),
+                      ('Jack', 'Reed', 1, 'Station B', TRUE),
+                      ('Scarlett', 'Cook', 3, 'Station A', TRUE),
+                      ('Owen', 'Morgan', 6, 'Station B', TRUE),
+                      ('Grace', 'Bell', 4, 'Station A', TRUE),
+                      ('Wyatt', 'Murphy', 5, 'Station B', TRUE),
+					            ('Chloe', 'Bailey', 2, 'Station A', TRUE),
+                      ('Nathan', 'Rivera', 3, 'Station B', TRUE),
+                      ('Lily', 'Cooper', 10, 'Station A', TRUE),
+					            ('Ryan', 'Richardson', 8, 'Station B', TRUE),
+                      ('Victoria', 'Cox', 2, 'Station A', TRUE),
+					            ('Daniel', 'Howard', 3, 'Station B', TRUE),
+                      ('Hannah', 'Ward', 6, 'Station A', TRUE),
+					            ('Samuel', 'Torres', 4, 'Station B', TRUE),
+					            ('Zoe', 'Peterson', 5, 'Station A', TRUE);
+       
+CREATE TABLE cabinet_log (
+       log_ID INT PRIMARY KEY AUTO_INCREMENT,
+       cabinet_ID INT NOT NULL,
+       person1_ID INT NOT NULL,
+       person2_ID INT,
+       opened_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+       was_opened BOOLEAN,
+       FOREIGN KEY (cabinet_ID) REFERENCES cabinet (cabinet_ID),
+       FOREIGN KEY (person1_ID) REFERENCES personnel (person_ID),
+       FOREIGN KEY (person2_ID) REFERENCES personnel (person_ID)
+);
+
+INSERT INTO cabinet_log (cabinet_id, person1_id, person2_id, opened_at, was_opened)
+VALUES
+-- RMC cabinet (level 3 required) examples
+(1, 3, 3, NOW(), TRUE),    -- Paramedic + Paramedic
+(1, 3, 4, NOW(), TRUE),    -- Paramedic + Doctor
+(1, 4, 4, NOW(), TRUE),    -- Doctor + Doctor
+(1, 3, 5, NOW(), FALSE),   -- Paramedic + Nurse (Nurse level 2, denied)
+(1, 2, 3, NOW(), FALSE),   -- Firefighter + Paramedic (Firefighter level 1, denied)
+
+-- EDC cabinet (level 3 + 2)
+(2, 3, 3, NOW(), TRUE),    -- Paramedic + Paramedic
+(2, 4, 6, NOW(), TRUE),    -- Doctor + Pharmacist
+(2, 2, 5, NOW(), FALSE),   -- Firefighter + Nurse (Firefighter denied)
+(2, 3, 5, NOW(), TRUE),   --  Paramedic + Nurse 
+
+-- EMT Supply Locker (level 3 + 2)
+(3, 3, 5, NOW(), TRUE),
+(3, 4, 6, NOW(), TRUE),
+(3, 3, 3, NOW(), TRUE),
+
+-- First Aid Box (anyone can open)
+(4, 1, 2, NOW(), TRUE),
+(4, 5, 7, NOW(), TRUE),
+(4, 8, 10, NOW(), TRUE),
+
+-- Pharmacy Safe (level 3 + 3)
+(5, 3, 4, NOW(), TRUE),
+(5, 3, 6, NOW(), FALSE),   -- Paramedic + Pharmacist (level 2, denied)
+(5, 4, 6, NOW(), FALSE);   -- Doctor + Pharmacist (level 2, denied)
+
+-- QUERIES
+
+-- Q1 PAIR EVERY TWO STAFF MEMBERS
+-- WITHOUT REPETITION OR SELF-PAIRS
+SELECT p1.first_name,
+       p1.last_name,
+       p1.role_ID,
+       r1.role_name,
+       p2.first_name,
+       p2.last_name,
+       p2.role_ID,
+       r2.role_name
+  FROM personnel AS p1
+  JOIN personnel AS p2
+    ON p1.person_ID < p2.person_ID
+  JOIN roles AS r1
+    ON p1.role_ID = r1.role_ID
+  JOIN roles AS r2
+    ON p2.role_ID = r2.role_ID;
+  
+-- Q2: DETERMINE WHICH PAIRS ARE ELIGIBLE TO OPEN EACH CABINET. 
+SELECT c.cabinet_ID,
+       c.cabinet_name,
+       r1.role_name AS primary_role,
+       r2.role_name AS secondary_role,
+       p1.first_name AS primary_person_firstname,
+       p1.last_name AS primary_person_lastname,
+       p2.first_name AS secondary_person_firstname,
+       p2.last_name AS secondary_person_lastname
+  FROM cabinet AS c
+  JOIN roles AS r1
+    ON c.primary_role_ID = r1.role_ID
+  JOIN roles AS r2
+    ON c.secondary_role_ID = r2.role_ID
+  JOIN personnel AS p1
+    ON p1.role_ID = c.primary_role_ID
+  JOIN personnel AS P2
+    ON p2.role_ID = c.secondary_role_ID
+ WHERE p1.person_ID < p2.person_ID;   
+
+-- Q3: CHECK ROLES THAT CAN BE PAIRED TOGETHER
+   SELECT c.cabinet_name,
+          r1.role_name AS primary_role,
+          r2.role_name AS secondary_role,
+          c.requires_two_person
+     FROM cabinet AS c
+LEFT JOIN roles AS r1 
+       ON c.primary_role_ID = r1.role_ID
+LEFT JOIN roles AS r2
+       ON c.secondary_role_ID = r2.role_ID;
+
+-- WHICH PAIRS OF PERSONNEL CAN SUCCESSFULLY 
+-- OPEN EACH CABINET BASED ON THE ACCESS RULES. 
+  SELECT c.cabinet_name,
+         p1.first_name AS person1_firstname,
+         p1.last_name AS person1_lastname,
+         r1.role_name as person1_role,
+         p2.first_name AS person2_firstname,
+         p2.last_name AS person2_lastname,
+         r2.role_name AS person2_role
+	FROM cabinet c 
+    JOIN personnel p1
+      ON (p1.role_ID = c.primary_role_ID OR p1.role_ID = c.secondary_role_ID)
+	JOIN personnel p2
+      ON (p2.role_ID = c.primary_role_ID OR p2.role_ID = c.secondary_role_ID)
+    JOIN roles r1 
+      ON p1.role_ID = r1.role_ID
+    JOIN roles r2
+      ON p2.role_ID = r2.role_ID
+   WHERE p1.person_ID < p2.person_ID
+ AND NOT (r1.role_name = 'Firefighter'
+     AND r2.role_name = 'Firefighter')
+ORDER BY c.cabinet_name, person1_firstname, person1_lastname, person2_firstname, person2_lastname;
+
+-- Q5 WHEN TWO PEOPLE ATTEMPT TO OPEN A CABINET
+--- DETERMINE IF THEY ARE ELIGIBLE AND ALLOWED. 
+
+    SELECT p1.first_name AS person1_firstname,
+           p1.last_name AS person1_lastname,
+           r1.role_name AS person1_role,
+           p2.first_name AS person2_firstname,
+           p2.last_name AS person2_lastname,
+           r2.role_name AS person2_role,
+           c.cabinet_name,
+           CASE WHEN c.cabinet_name ='First Aid Box' THEN 'Eligible'
+		   WHEN (r1.role_name = 'Paramedic' AND r2.role_name = 'Paramedic') THEN 'Eligible'
+           WHEN (r1.role_name = 'Paramedic' AND r2.role_name = 'Firefighter') THEN 'Eligible'
+           WHEN (r1.role_name = 'Firefighter' AND r2.role_name = 'Paramedic') THEN 'Eligible'
+           WHEN (r1.role_name = 'Doctor' AND r2.role_name = 'Pharmacist') THEN 'Eligible'
+           WHEN (r1.role_name = 'Pharmacist' AND r2.role_name = 'Doctor') THEN 'Eligible'
+		   ELSE
+              'Not Eligible'
+           END AS eligibility_status
+	  FROM personnel AS p1
+      JOIN personnel AS p2 ON p1.person_ID < p2.person_ID
+      JOIN roles AS r1 ON p1.role_ID = r1.role_ID
+      JOIN roles AS r2 ON p2.role_ID = r2.role_ID
+CROSS JOIN cabinet AS c 
+  ORDER BY c.cabinet_name, person1_firstname, Person1_lastname, person2_firstname, Person2_lastname;
+      
+     -- WRITE A QUERY TO RETURN AUDIT ACCESS 
+     SELECT cl.log_ID,
+            c.cabinet_name,
+            CONCAT(p1.first_name, ' ', p1.last_name) AS person1,
+            r1.role_name AS role1,
+            CONCAT(p2.first_name, ' ', p2.last_name) AS person2,
+            r2.role_name AS role2,
+			CASE WHEN cl.was_opened = 1 THEN 'Access Granted'
+            ELSE
+               'Access Denied'
+			END AS Access_status,
+            cl.opened_at AS Attempt_time
+	   FROM cabinet_log AS cl
+       JOIN cabinet AS c ON cl.cabinet_ID = c.cabinet_ID
+       JOIN personnel AS p1 ON cl.person1_ID = p1.person_ID
+       JOIN personnel AS p2 ON cl.person2_ID = p2.person_ID
+       JOIN roles AS r1 ON p1.role_ID = r1.role_ID 
+       JOIN roles AS r2 ON p2.role_ID = r2.role_ID
+   ORDER BY cl.opened_at DESC;
+      
+      
+      
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
