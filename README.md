@@ -1,151 +1,166 @@
-🏥 Medication Cabinet Access Control System (SQL Project)
+🏥 Medication Cabinet Access Control System
 
-This project simulates how a hospital can regulate and audit access to restricted medication cabinets using SQL. It focuses on roles, access levels, and security rules that determine which personnel can open which cabinet. It also includes an audit log to track all access attempts.
-
-The goal is to show how SQL can be used for data modeling, compliance, logic-based authorization, and data auditing in a real-world workplace scenario.
-
+SQL | Relational Data Modelling | Business Rules | Access Control | Data Auditing
 
 📌 Project Overview
 
-In many hospitals. access to medication cabinets must follow strict rules. Only specific roles, such as paramedics. doctors. or pharmacists, are allowed to open certain cabinets. Some cabinets require two authorized personnel to open them for safety and accountability.
+This project demonstrates how relational data modelling and SQL can be used to design a structured system for managing and auditing access to restricted medication cabinets in a hospital environment.
 
-This project recreates that environment by building a simple SQL database that:
+The project is based on a real-world operational problem: ensuring that access to sensitive medication cabinets is restricted to authorised personnel while maintaining accountability and traceability of every access attempt.
 
-Stores staff information and their roles
+The project focuses on translating operational requirements into a relational data model. It identifies the key entities, defines their attributes, establishes relationships, and implements business rules that determine how different personnel can access restricted cabinets.
 
-Stores cabinet types and the required access levels
+The resulting SQL database provides a structured approach to managing personnel information, access requirements, eligibility checks and access audit records.
 
-Pairs personnel based on their eligibility
+🎯 Project Objectives
 
-Logs every attempt to open a cabinet
+The project was designed to:
 
-Flags whether access was granted or denied
+- Translate a real-world access control problem into a structured relational data model.
+- Identify and define the entities, attributes and relationships required to represent the system.
+- Establish primary and foreign keys to maintain referential integrity.
+- Implement access control rules using SQL conditions and logical expressions.
+- Record and monitor access attempts for accountability and auditing.
+- Demonstrate how structured data can support operational compliance and decision-making.
 
+🧩 Data Modelling Approach
 
-The project demonstrates how SQL can enforce workplace compliance and how audit queries can be used to monitor sensitive operations.
+The data model was developed around the operational requirements of the hospital environment.
 
+The modelling process involved identifying the major entities within the system, determining the information each entity needed to store, and defining how the entities relate to one another.
 
-🗂 Database Structure
+The model consists of four primary entities:
 
-The system contains the following main tables:
+1. Roles
 
-1. roles
+Represents the different professional roles within the hospital and their associated access levels.
 
-Defines each job role and its access level.
+Attributes:
 
-role_id
+- role_id (Primary Key)
+- role_name
+- access_level
 
-role_name
+2. Personnel
 
-access_level
+Stores information about hospital personnel and links each individual to their designated professional role.
 
+Attributes:
 
-2. personnel
+- person_id (Primary Key)
+- first_name
+- last_name
+- role_id (Foreign Key)
 
-Contains all workers in the hospital and the cabinet access level tied to their role.
+3. Cabinets
 
-person_id
+Represents the medication cabinets and their respective access requirements.
 
-first_name
+Attributes:
 
-last_name
+- cabinet_id (Primary Key)
+- cabinet_name
+- required_access_level
 
-role_id
+4. Cabinet Log
 
+Maintains records of access attempts, including the personnel involved, the cabinet targeted, the time of access and the outcome.
 
-3. cabinets
+Attributes:
 
-Defines each cabinet and the minimum access level needed.
+- log_id (Primary Key)
+- cabinet_id (Foreign Key)
+- person1_id (Foreign Key)
+- person2_id (Foreign Key)
+- opened_at
+- was_opened
 
-cabinet_id
+🔗 Entity Relationships and Database Structure
 
-cabinet_name
+The relational model establishes the following relationships:
 
-required_access_level
+- Roles and Personnel: One role can be assigned to multiple personnel, while each personnel record is associated with a role.
+- Cabinets and Cabinet Log: One cabinet can have multiple access attempts recorded against it.
+- Personnel and Cabinet Log: A personnel record can appear in multiple access attempts, either as the first or second authorised individual.
 
+These relationships provide a structured way of connecting personnel, professional roles, medication cabinets and access records.
 
-4. cabinet_log
+Primary and foreign keys are used to establish relationships and maintain referential integrity across the database.
 
-Tracks access attempts.
+🔐 Business Rules and Access Control Logic
 
-log_id
+An important part of the modelling process was translating the hospital's operational requirements into logical conditions that could be implemented using SQL.
 
-cabinet_id
+The system applies the following rules:
 
-person1_id
+1. Each professional role has an assigned access level.
+2. Each medication cabinet has a minimum required access level.
+3. Two personnel members must be presented for a joint access attempt.
+4. The combined access levels of the two personnel must meet or exceed the cabinet's required access level.
+5. If the condition is satisfied, access is granted. Otherwise, access is denied.
+6. Every access attempt is recorded in the audit log, regardless of its outcome.
 
-person2_id
+For example, if a cabinet requires an access level of 5, two personnel members with access levels of 3 and 2 can jointly satisfy the requirement.
 
-opened_at
+This demonstrates how business requirements can be translated into data relationships, conditional logic and operational rules within a relational database.
 
-was_opened
+📊 SQL Implementation and Analysis
 
+After developing the relational structure, SQL was used to implement the model and retrieve information required to monitor the system.
 
-🔐 Access Logic
+The project includes queries for:
 
-The rules used in this system:
+1. Personnel Eligibility Assessment
 
-A cabinet has a required access level (e.g.. 3 for highly restricted medication).
+Identifies personnel combinations that satisfy the access requirements of different medication cabinets.
 
-The combined access level of two personnel must meet or exceed the cabinet requirement.
+2. Access Control Verification
 
-If the requirement is met → Access Granted
+Evaluates whether a particular access attempt meets the established access conditions.
 
-If not → Access Denied
+3. Access Attempt Auditing
 
+Retrieves access records to establish:
 
-This mirrors real workplace access restrictions and ensures medication safety and accountability.
+- Personnel involved in each attempt.
+- Medication cabinet targeted.
+- Date and time of the attempt.
+- Whether access was granted or denied.
 
+4. Operational Monitoring
 
+Uses query results to examine access patterns and identify attempts that do not satisfy the established access requirements.
 
-📊 Key Queries Included
+🛠 Tools and Technical Skills
 
-✔ Eligibility Check
+- MySQL: Database implementation, relational queries and business logic.
+- Relational Data Modelling: Entity identification, attribute definition and relationship design.
+- SQL: Joins, filtering, conditional expressions and data retrieval.
+- Database Design: Primary keys, foreign keys and referential integrity.
+- Business Rules Translation: Converting operational requirements into logical database conditions.
+- Data Auditing: Maintaining and retrieving records of operational activities.
 
-Determines which personnel can jointly access each cabinet.
+💡 What This Project Demonstrates
 
-✔ Access Attempt Audit
+This project demonstrates my ability to approach data problems beyond writing SQL queries or creating database tables.
 
-Shows:
+It highlights my understanding of how to:
 
-Who attempted to open a cabinet
-
-Which cabinet it was
-
-Time of attempt
-
-Whether access was granted or denied
-
-
-
-🎯 What This Project Demonstrates
-
-This project is a strong example of real-world Data Analytics and SQL skills, showing your ability to:
-
-Design relational databases
-
-Apply logic to solve operational problems
-
-Perform compliance monitoring
-
-Use SQL joins. conditions. and constraints
-
-Create audit-ready datasets
-
-
-It is a practical. portfolio-ready demonstration that you can think analytically and build structured solutions using SQL.
-
-
+- Analyse an operational problem and identify its data requirements.
+- Translate business requirements into a relational data model.
+- Identify entities, attributes and relationships.
+- Structure data to support consistency and referential integrity.
+- Implement business rules through SQL.
+- Retrieve and analyse records for compliance monitoring and operational accountability.
+- Design database structures that support practical workplace processes.
 
 📥 How to Use
 
-1. Clone or download the repository
+1. Clone or download this repository.
+2. Open the SQL script in MySQL Workbench.
+3. Execute the script to create and populate the database.
+4. Run the eligibility and audit queries.
+5. Modify the personnel, roles, cabinet requirements or access rules to test different scenarios.
 
 
-2. Run the SQL script in MySQL
-
-
-3. View the output of the eligibility and audit queries
-
-
-4. Modify access rules or add new personnel to test different scenarios
+Project Focus: Relational Data Modelling, SQL, Database Design, Business Rules Implementation and Data Auditing.
