@@ -2,6 +2,14 @@
 
 SQL | Relational Data Modelling | Business Rules | Access Control | Data Auditing
 
+## 🗺 Entity Relationship Diagram (ERD)
+
+The ERD illustrates the relational data model, showing
+the four core entities, their attributes, primary and
+foreign keys, and relationships.
+
+![Medication Cabinet Access Control ERD](medication-cabinet-access-control-erd.png)
+
 📌 Project Overview
 
 This project demonstrates how relational data modelling and SQL can be used to design a structured system for managing and auditing access to restricted medication cabinets in a hospital environment.
